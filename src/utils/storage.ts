@@ -1,11 +1,14 @@
 import { AppState } from '../types';
 import { createInitialState } from '../data/presets';
 
-const STORAGE_KEY = 'return-ready-state-v1';
+const STORAGE_KEY = 'study-helper-state-v1';
+const LEGACY_STORAGE_KEY = 'return-ready-state-v1';
 
 export function loadState(): AppState {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw =
+      localStorage.getItem(STORAGE_KEY) ??
+      localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return createInitialState();
     const parsed = JSON.parse(raw) as Partial<AppState>;
     if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.subjects)) {
@@ -40,7 +43,7 @@ export function exportStateJson(state: AppState): void {
   const a = document.createElement('a');
   const today = new Date().toISOString().slice(0, 10);
   a.href = url;
-  a.download = `return-study-backup-${today}.json`;
+  a.download = `study-helper-backup-${today}.json`;
   a.click();
   URL.revokeObjectURL(url);
 }

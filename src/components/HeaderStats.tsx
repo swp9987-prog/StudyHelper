@@ -58,7 +58,7 @@ export function HeaderStats({
             <GraduationCap size={22} />
           </div>
           <div>
-            <h1>ReturnReady</h1>
+            <h1>StudyHelper</h1>
             <p className="brand-sub">CS · 이공계 복학 예습 로드맵 & 데일리 학습 트래커</p>
           </div>
         </div>

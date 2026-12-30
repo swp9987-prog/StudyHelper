@@ -1,6 +1,8 @@
-# ReturnReady — 복학 예습 로드맵 & 데일리 학습 트래커
+# StudyHelper — 복학 예습 로드맵 & 데일리 학습 트래커
 
 CS · 이공계 복학을 앞두고 체계적으로 전공 기초를 예습할 수 있도록 만든 로컬 퍼스트 웹 앱입니다.
+
+🌐 **라이브 사이트**: https://swp9987-prog.github.io/StudyHelper/
 
 ## 주요 기능
 

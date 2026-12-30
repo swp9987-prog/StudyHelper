@@ -37,7 +37,7 @@ export function SettingsModal({
       const text = String(reader.result ?? '');
       const parsed = parseImportedState(text);
       if (!parsed) {
-        setImportError('올바른 ReturnReady 백업 JSON 파일이 아닙니다.');
+        setImportError('올바른 StudyHelper 백업 JSON 파일이 아닙니다.');
         return;
       }
       setImportError('');
