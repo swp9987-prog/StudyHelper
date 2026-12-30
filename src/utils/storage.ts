@@ -1,8 +1,36 @@
-import { AppState } from '../types';
-import { createInitialState } from '../data/presets';
+import { AppState, Subject } from '../types';
+import { createInitialState, PRESET_SUBJECTS } from '../data/presets';
 
 const STORAGE_KEY = 'study-helper-umich-cs-v2';
 const LEGACY_KEYS = ['study-helper-state-v1', 'return-ready-state-v1'];
+
+function upgradeMath214IfNeeded(subjects: Subject[]): Subject[] {
+  const freshMath = PRESET_SUBJECTS.find((s) => s.id === 'um-math214');
+  if (!freshMath) return subjects;
+
+  return subjects.map((subject) => {
+    if (subject.id !== 'um-math214') return subject;
+    const hasExpanded = subject.topics.some((t) => t.id === 'um-m214-10');
+    if (hasExpanded) return subject;
+
+    // Upgrade old 5-topic MATH 214 to 10-chapter beginner curriculum while keeping custom notes/topics
+    const oldById = new Map(subject.topics.map((t) => [t.id, t]));
+    const customTopics = subject.topics.filter((t) => !t.id.startsWith('um-m214-'));
+    const upgradedTopics = freshMath.topics.map((freshTopic) => {
+      const prev = oldById.get(freshTopic.id);
+      if (!prev) return structuredClone(freshTopic);
+      return {
+        ...structuredClone(freshTopic),
+        notes: prev.notes,
+      };
+    });
+    return {
+      ...subject,
+      description: freshMath.description,
+      topics: [...upgradedTopics, ...customTopics],
+    };
+  });
+}
 
 export function loadState(): AppState {
   const base = createInitialState();
@@ -19,7 +47,7 @@ export function loadState(): AppState {
               ? parsed.dailyGoal
               : base.dailyGoal,
           theme: parsed.theme === 'dark' ? 'dark' : 'light',
-          subjects: parsed.subjects,
+          subjects: upgradeMath214IfNeeded(parsed.subjects),
           dailyTasks: Array.isArray(parsed.dailyTasks) ? parsed.dailyTasks : [],
           activityLog:
             parsed.activityLog && typeof parsed.activityLog === 'object'
