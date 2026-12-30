@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/types.ts","./src/components/dailychecklistpanel.tsx","./src/components/headerstats.tsx","./src/components/roadmappanel.tsx","./src/components/settingsmodal.tsx","./src/components/studyheatmap.tsx","./src/data/presets.ts","./src/utils/dates.ts","./src/utils/storage.ts"],"version":"5.8.3"}
