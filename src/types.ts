@@ -53,18 +53,42 @@ export interface StudyQuiz {
   explanation: string;
 }
 
+export interface LessonSection {
+  heading: string;
+  body: string[];
+  bullets?: string[];
+}
+
+export interface ComparisonTable {
+  title: string;
+  headers: string[];
+  rows: string[][];
+}
+
+export interface WorkedExample {
+  title: string;
+  problem: string;
+  steps: string[];
+  answer: string;
+}
+
+export interface AnnotatedCodeExample {
+  title: string;
+  language: string;
+  code: string;
+  walkthrough: string[];
+}
+
 export interface TopicStudyGuide {
   summary: string;
-  keyPoints: Array<{
-    title: string;
-    detail: string;
-  }>;
-  codeOrExample?: {
-    title: string;
-    content: string;
-  };
-  pitfalls?: string[];
+  sections: LessonSection[];
+  comparisonTable?: ComparisonTable;
+  workedExamples: WorkedExample[];
+  codeExample?: AnnotatedCodeExample;
+  pitfalls: string[];
   practiceTask: string;
+  practiceHint?: string;
+  practiceSolution?: string;
   quizzes: StudyQuiz[];
   resources: StudyResource[];
 }
