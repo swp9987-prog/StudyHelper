@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   ArrowRight,
+  BookOpen,
   Check,
   CheckSquare,
   Plus,
@@ -21,6 +22,7 @@ interface DailyChecklistPanelProps {
   onAutoFillToday: () => void;
   onCarryOverTasks: () => void;
   onClearCompletedToday: () => void;
+  onOpenStudyGuide: (subjectId: string, topicId: string) => void;
 }
 
 export function DailyChecklistPanel({
@@ -34,6 +36,7 @@ export function DailyChecklistPanel({
   onAutoFillToday,
   onCarryOverTasks,
   onClearCompletedToday,
+  onOpenStudyGuide,
 }: DailyChecklistPanelProps) {
   const [input, setInput] = useState('');
 
@@ -124,7 +127,18 @@ export function DailyChecklistPanel({
               </button>
 
               <div className="daily-item-body">
-                <span className="daily-item-title">{task.title}</span>
+                {task.subjectId && task.topicId ? (
+                  <button
+                    type="button"
+                    className="daily-item-title daily-item-title-btn"
+                    onClick={() => onOpenStudyGuide(task.subjectId!, task.topicId!)}
+                    title="학습 가이드 열기"
+                  >
+                    {task.title}
+                  </button>
+                ) : (
+                  <span className="daily-item-title">{task.title}</span>
+                )}
                 <div className="daily-item-meta">
                   {task.subjectName && (
                     <span className="daily-subject-tag">
@@ -140,6 +154,18 @@ export function DailyChecklistPanel({
                   )}
                 </div>
               </div>
+
+              {task.subjectId && task.topicId && (
+                <button
+                  type="button"
+                  className="icon-btn-sm daily-study-btn"
+                  onClick={() => onOpenStudyGuide(task.subjectId!, task.topicId!)}
+                  aria-label="학습 가이드 열기"
+                  title="개념 정리 · 퀴즈 열기"
+                >
+                  <BookOpen size={14} />
+                </button>
+              )}
 
               <button
                 type="button"

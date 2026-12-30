@@ -4,6 +4,8 @@ import { RoadmapPanel } from './components/RoadmapPanel';
 import { DailyChecklistPanel } from './components/DailyChecklistPanel';
 import { StudyHeatmap } from './components/StudyHeatmap';
 import { SettingsModal } from './components/SettingsModal';
+import { TopicStudyModal } from './components/TopicStudyModal';
+import { getTopicGuide } from './data/guides';
 import { createInitialState } from './data/presets';
 import { AppState, DailyTask, Subject, Topic, TopicStatus } from './types';
 import { computeStreak, getTodayKey } from './utils/dates';
@@ -16,6 +18,10 @@ function makeId(prefix: string): string {
 export function App() {
   const [state, setState] = useState<AppState>(() => loadState());
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [studyTarget, setStudyTarget] = useState<{
+    subjectId: string;
+    topicId: string;
+  } | null>(null);
 
   const todayKey = getTodayKey();
 
@@ -343,6 +349,20 @@ export function App() {
     }));
   };
 
+  const activeStudy = useMemo(() => {
+    if (!studyTarget) return null;
+    const subject = state.subjects.find((s) => s.id === studyTarget.subjectId);
+    if (!subject) return null;
+    const topicIndex = subject.topics.findIndex((t) => t.id === studyTarget.topicId);
+    if (topicIndex < 0) return null;
+    return {
+      subject,
+      topic: subject.topics[topicIndex],
+      topicIndex,
+      guide: getTopicGuide(subject.topics[topicIndex].id),
+    };
+  }, [state.subjects, studyTarget]);
+
   return (
     <div className="app-shell">
       <div className="container">
@@ -378,6 +398,9 @@ export function App() {
               onDeleteSubject={deleteSubject}
               onAddTopic={addTopic}
               onDeleteTopic={deleteTopic}
+              onOpenStudyGuide={(subjectId, topicId) =>
+                setStudyTarget({ subjectId, topicId })
+              }
             />
           </div>
 
@@ -393,11 +416,45 @@ export function App() {
               onAutoFillToday={autoFillToday}
               onCarryOverTasks={carryOverTasks}
               onClearCompletedToday={clearCompletedToday}
+              onOpenStudyGuide={(subjectId, topicId) =>
+                setStudyTarget({ subjectId, topicId })
+              }
             />
             <StudyHeatmap activityLog={state.activityLog} />
           </aside>
         </main>
       </div>
+
+      {activeStudy && (
+        <TopicStudyModal
+          subject={activeStudy.subject}
+          topic={activeStudy.topic}
+          guide={activeStudy.guide}
+          isInToday={stats.todayTopicIds.has(activeStudy.topic.id)}
+          hasPrev={activeStudy.topicIndex > 0}
+          hasNext={activeStudy.topicIndex < activeStudy.subject.topics.length - 1}
+          onPrev={() => {
+            const prevTopic = activeStudy.subject.topics[activeStudy.topicIndex - 1];
+            if (prevTopic) {
+              setStudyTarget({ subjectId: activeStudy.subject.id, topicId: prevTopic.id });
+            }
+          }}
+          onNext={() => {
+            const nextTopic = activeStudy.subject.topics[activeStudy.topicIndex + 1];
+            if (nextTopic) {
+              setStudyTarget({ subjectId: activeStudy.subject.id, topicId: nextTopic.id });
+            }
+          }}
+          onClose={() => setStudyTarget(null)}
+          onUpdateStatus={(status) =>
+            updateTopicStatus(activeStudy.subject.id, activeStudy.topic.id, status)
+          }
+          onUpdateNote={(notes, url, label) =>
+            updateTopicNote(activeStudy.subject.id, activeStudy.topic.id, notes, url, label)
+          }
+          onAddToToday={() => addTopicToToday(activeStudy.subject, activeStudy.topic)}
+        />
+      )}
 
       {settingsOpen && (
         <SettingsModal

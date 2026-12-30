@@ -130,7 +130,7 @@ export function SettingsModal({
               onClick={() => {
                 if (
                   window.confirm(
-                    '모든 진행률, 메모, 체크리스트를 초기 2·3학년 기본 프리셋으로 되돌릴까요?'
+                    '모든 진행률, 메모, 체크리스트를 UMich CS 기본 프리셋으로 되돌릴까요?'
                   )
                 ) {
                   onResetState();

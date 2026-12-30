@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { Subject, SubjectCategory, Topic, TopicStatus, TrackId } from '../types';
+import { getTopicGuide } from '../data/guides';
 import { formatMinutes } from '../utils/dates';
 
 interface RoadmapPanelProps {
@@ -32,12 +33,13 @@ interface RoadmapPanelProps {
   onDeleteSubject: (subjectId: string) => void;
   onAddTopic: (subjectId: string, topic: Omit<Topic, 'id' | 'status' | 'notes'>) => void;
   onDeleteTopic: (subjectId: string, topicId: string) => void;
+  onOpenStudyGuide: (subjectId: string, topicId: string) => void;
 }
 
 const TRACK_LABELS: Record<'all' | TrackId, string> = {
   all: '전체 과목',
-  year2: '2학년 기초',
-  year3: '3학년 핵심',
+  year2: 'CS Core (필수)',
+  year3: 'ULCS · 수학/통계',
   custom: '직접 추가',
 };
 
@@ -70,6 +72,7 @@ export function RoadmapPanel({
   onDeleteSubject,
   onAddTopic,
   onDeleteTopic,
+  onOpenStudyGuide,
 }: RoadmapPanelProps) {
   const [selectedTrack, setSelectedTrack] = useState<'all' | TrackId>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | TopicStatus>('all');
@@ -234,7 +237,7 @@ export function RoadmapPanel({
           <div className="form-grid">
             <input
               type="text"
-              placeholder="과목명 (예: 미적분학, 리눅스 시스템, 웹 프론트엔드)"
+              placeholder="과목명 (예: EECS 445 머신러닝, EECS 388 컴퓨터 보안, EECS 489 네트워크)"
               value={newSubjectName}
               onChange={(e) => setNewSubjectName(e.target.value)}
               required
@@ -246,8 +249,8 @@ export function RoadmapPanel({
                 onChange={(e) => setNewSubjectTrack(e.target.value as TrackId)}
                 aria-label="트랙 선택"
               >
-                <option value="year2">2학년 기초</option>
-                <option value="year3">3학년 핵심</option>
+                <option value="year2">CS Core (필수)</option>
+                <option value="year3">ULCS · 수학/통계</option>
                 <option value="custom">직접 추가</option>
               </select>
               <select
@@ -401,9 +404,9 @@ export function RoadmapPanel({
                         <h3>{subject.name}</h3>
                         <span className="badge badge-track">
                           {subject.track === 'year2'
-                            ? '2학년'
+                            ? 'CS Core'
                             : subject.track === 'year3'
-                            ? '3학년'
+                            ? 'ULCS'
                             : '커스텀'}
                         </span>
                         <span className="badge badge-cat">{subject.category}</span>
@@ -439,6 +442,7 @@ export function RoadmapPanel({
                       {visibleTopics.map((topic) => {
                         const isInToday = todayTopicIds.has(topic.id);
                         const isNoteOpen = openNoteTopicId === topic.id;
+                        const hasGuide = Boolean(getTopicGuide(topic.id));
 
                         return (
                           <div
@@ -469,7 +473,14 @@ export function RoadmapPanel({
 
                               <div className="topic-content">
                                 <div className="topic-title-line">
-                                  <span className="topic-title">{topic.title}</span>
+                                  <button
+                                    type="button"
+                                    className="topic-title topic-title-btn"
+                                    onClick={() => onOpenStudyGuide(subject.id, topic.id)}
+                                    title="클릭해서 핵심 개념 · 퀴즈 · 추천 자료 열기"
+                                  >
+                                    {topic.title}
+                                  </button>
                                   <span className="topic-minutes">
                                     {topic.estimatedMinutes}분
                                   </span>
@@ -498,6 +509,15 @@ export function RoadmapPanel({
                               </div>
 
                               <div className="topic-actions">
+                                <button
+                                  type="button"
+                                  className={`chip-btn ${hasGuide ? 'study-launch-btn' : ''}`}
+                                  onClick={() => onOpenStudyGuide(subject.id, topic.id)}
+                                  title="개념 정리 · 퀴즈 · 추천 자료 열기"
+                                >
+                                  <BookOpen size={13} />
+                                  <span>{hasGuide ? '학습하기' : '자료'}</span>
+                                </button>
                                 <button
                                   type="button"
                                   className={`chip-btn ${

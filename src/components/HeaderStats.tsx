@@ -59,7 +59,7 @@ export function HeaderStats({
           </div>
           <div>
             <h1>StudyHelper</h1>
-            <p className="brand-sub">CS · 이공계 복학 예습 로드맵 & 데일리 학습 트래커</p>
+            <p className="brand-sub">University of Michigan CS (EECS) 복학 예습 로드맵 & 데일리 학습 트래커</p>
           </div>
         </div>
 

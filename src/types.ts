@@ -38,8 +38,39 @@ export interface DailyTask {
   estimatedMinutes?: number;
 }
 
+export type ResourceType = 'doc' | 'video' | 'interactive' | 'practice' | 'book';
+
+export interface StudyResource {
+  label: string;
+  url: string;
+  type: ResourceType;
+}
+
+export interface StudyQuiz {
+  question: string;
+  options: string[];
+  answerIndex: number;
+  explanation: string;
+}
+
+export interface TopicStudyGuide {
+  summary: string;
+  keyPoints: Array<{
+    title: string;
+    detail: string;
+  }>;
+  codeOrExample?: {
+    title: string;
+    content: string;
+  };
+  pitfalls?: string[];
+  practiceTask: string;
+  quizzes: StudyQuiz[];
+  resources: StudyResource[];
+}
+
 export interface AppState {
-  version: 1;
+  version: 1 | 2;
   targetDate: string; // YYYY-MM-DD
   dailyGoal: number;
   theme: 'light' | 'dark';
